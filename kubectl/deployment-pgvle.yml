@@ -31,6 +31,8 @@ spec:
           readOnly: false
         - name: moodletheme
           mountPath: /var/www/html/theme
+        - name: moodle-localcache
+          mountPath: /tmp/moodlelocalcache
       volumes:
       - name: moodledata
         persistentVolumeClaim:
@@ -38,3 +40,7 @@ spec:
       - name: moodletheme
         persistentVolumeClaim:
           claimName: moodlethemeclaim
+       - name: moodle-localcache
+        emptyDir:
+          medium: Memory
+          sizeLimit: 1Gi

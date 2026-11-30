@@ -53,6 +53,8 @@ $CFG->session_redis_port = 6379; // Or 6380 for SSL
 $CFG->session_redis_auth = 'REDIS_PRIMARY_ACCESS_KEY'; // Leave blank if unauthenticated in dev
 $CFG->session_redis_database = 0; // Default database index
 $CFG->session_redis_prefix = 'moodle_sess_'; // Unique prefix for your cluster
+$CFG->session_redis_serializer_use_igbinary = true; // Requires php-igbinary
+$CFG->session_redis_compressor = 'gzip'; // Or 'gzip' / 'none'
 
 $CFG->localcachedir = '/tmp/moodlelocalcache';
 $CFG->cachedir      = '/tmp/moodlecache';
@@ -61,6 +63,8 @@ $CFG->cachedir      = '/tmp/moodlecache';
 //@ini_set('display_errors', '1');
 //$CFG->debug = E_ALL;
 //$CFG->debugdisplay = true;
+
+$CFG->xsendfile = 'X-Sendfile';
 
 require_once(__DIR__ . '/lib/setup.php');
 
