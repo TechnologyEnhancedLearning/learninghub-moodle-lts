@@ -14,7 +14,7 @@ resource "azurerm_storage_account" "storage_account" {
 resource "azurerm_storage_share" "storage_share" {
   name                 = "moodledata"
   storage_account_name = azurerm_storage_account.storage_account.name
-  quota                = var.StorageQuota
+  quota                = 100TiB
 }
 
 resource "azurerm_storage_share" "storage_share_theme" {
