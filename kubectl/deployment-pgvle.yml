@@ -40,7 +40,7 @@ spec:
       - name: moodletheme
         persistentVolumeClaim:
           claimName: moodlethemeclaim
-       - name: moodle-localcache
+      - name: moodle-localcache
         emptyDir:
           medium: Memory
           sizeLimit: 1Gi
