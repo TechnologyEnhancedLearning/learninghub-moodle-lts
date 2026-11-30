@@ -56,13 +56,12 @@ $CFG->session_redis_prefix = 'moodle_sess_'; // Unique prefix for your cluster
 
 $CFG->localcachedir = '/tmp/moodlecache';
 
+@error_reporting(E_ALL | E_STRICT);
+@ini_set('display_errors', '1');
+$CFG->debug = E_ALL;
+$CFG->debugdisplay = true;
+
 require_once(__DIR__ . '/lib/setup.php');
-
-//@error_reporting(E_ALL | E_STRICT);
-//@ini_set('display_errors', '1');
-//$CFG->debug = E_ALL;
-//$CFG->debugdisplay = true;
-
 
 // There is no php closing tag in this file,
 // it is intentional because it prevents trailing whitespace problems!
