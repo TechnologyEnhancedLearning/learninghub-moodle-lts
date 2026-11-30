@@ -57,7 +57,6 @@ $CFG->session_redis_serializer_use_igbinary = true; // Requires php-igbinary
 $CFG->session_redis_compressor = 'gzip'; // Or 'gzip' / 'none'
 
 $CFG->localcachedir = '/tmp/moodlelocalcache';
-$CFG->cachedir      = '/tmp/moodlecache';
 
 //@error_reporting(E_ALL | E_STRICT);
 //@ini_set('display_errors', '1');
