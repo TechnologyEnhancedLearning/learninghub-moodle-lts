@@ -13,10 +13,10 @@ spec:
   storageClassName: azurefile-csi
   csi:
     driver: file.csi.azure.com
-    volumeHandle: "moodleCluster#premiumlhmoodlevle#moodledata"
+    volumeHandle: "moodleCluster#premiumlhmoodlepgvle#moodledata"
     volumeAttributes:
       protocol: nfs
       shareName: moodledata
-      server: premiumlhmoodlevle.privatelink.file.core.windows.net # Ensure Private Endpoint DNS exists for this!
+      server: premiumlhmoodlepgvle.privatelink.file.core.windows.net # Ensure Private Endpoint DNS exists for this!
   mountOptions:
     - nconnect=4
