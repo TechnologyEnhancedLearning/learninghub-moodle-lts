@@ -59,10 +59,10 @@ $CFG->session_redis_compressor = 'gzip'; // Or 'gzip' / 'none'
 $CFG->localcachedir = '/tmp/moodlelocalcache';
 $CFG->cachedir      = '/tmp/moodlecache';
 
-//@error_reporting(E_ALL | E_STRICT);
-//@ini_set('display_errors', '1');
-//$CFG->debug = E_ALL;
-//$CFG->debugdisplay = true;
+@error_reporting(E_ALL | E_STRICT);
+@ini_set('display_errors', '1');
+$CFG->debug = E_ALL;
+$CFG->debugdisplay = true;
 
 $CFG->xsendfile = 'X-Sendfile';
 $CFG->altcacheconfigpath = '/var/www/html/muc-config.php';
