@@ -64,8 +64,8 @@ $CFG->localcachedir = '/tmp/moodlelocalcache';
 //$CFG->debug = E_ALL;
 //$CFG->debugdisplay = true;
 
-$CFG->xsendfile = 'X-Sendfile';
-$CFG->altcacheconfigpath = '/var/www/html/muc-config.php';
+//$CFG->xsendfile = 'X-Sendfile';
+//$CFG->altcacheconfigpath = '/var/www/html/muc-config.php';
 
 require_once(__DIR__ . '/lib/setup.php');
 
