@@ -164,10 +164,10 @@ jobs:
 
       - name: Replace values in config.php
         run : |
-          sed -i -e 's/DB-HOST-NAME/${{ vars.MYSQL_DB_HOST_NAME }}/g' config.php   #  vars.MYSQL_DB_HOST_NAME vars.CONFIG_DB_HOST_NAME vars.POSTGRES_DB_HOST_NAME
-          sed -i -e 's/DB-NAME/${{ vars.MYSQL_DB_NAME }}/g' config.php  #  vars.MYSQL_DB_NAME vars.CONFIG_DB_NAME vars.CONFIG_DB_NAME
-          sed -i -e 's/DB-USER-NAME/${{ vars.MYSQL_DB_USERNAME }}/g' config.php #  vars.MYSQL_DB_USERNAME vars.SQL_ADMINISTRATOR_LOGIN vars.POSTGRES_ADMINISTRATOR_LOGIN
-          sed -i -e 's/DB-USER-PASSWORD/${{ secrets.MYSQL_DB_USER_PASSWORD }}/g' config.php   #  secrets.MYSQL_DB_USER_PASSWORD secrets.SQL_ADMINISTRATOR_LOGIN_PASSWORD secrets.POSTGRES_ADMINISTRATOR_LOGIN_PASSWORD
+          sed -i -e 's/DB-HOST-NAME/${{ vars.POSTGRES_DB_HOST_NAME }}/g' config.php   #  vars.MYSQL_DB_HOST_NAME vars.CONFIG_DB_HOST_NAME vars.POSTGRES_DB_HOST_NAME
+          sed -i -e 's/DB-NAME/${{ vars.CONFIG_DB_NAME }}/g' config.php  #  vars.MYSQL_DB_NAME vars.CONFIG_DB_NAME vars.CONFIG_DB_NAME
+          sed -i -e 's/DB-USER-NAME/${{ vars.POSTGRES_ADMINISTRATOR_LOGIN }}/g' config.php #  vars.MYSQL_DB_USERNAME vars.SQL_ADMINISTRATOR_LOGIN vars.POSTGRES_ADMINISTRATOR_LOGIN
+          sed -i -e 's/DB-USER-PASSWORD/${{ secrets.POSTGRES_ADMINISTRATOR_LOGIN_PASSWORD }}/g' config.php   #  secrets.MYSQL_DB_USER_PASSWORD secrets.SQL_ADMINISTRATOR_LOGIN_PASSWORD secrets.POSTGRES_ADMINISTRATOR_LOGIN_PASSWORD
           sed -i -e 's|WWW-ROOT|${{ vars.CONFIG_WWW_ROOT }}|g' config.php
           sed -i -e 's|DATA-ROOT|/var/www/moodledata|g' config.php
           sed -i -e 's/TOOL-GENERATOR-PASSWORD/${{ secrets.CONFIG_TOOL_GENERATOR_PASSWORD }}/g' config.php

@@ -4,7 +4,7 @@ unset($CFG);
 global $CFG;
 $CFG = new stdClass();
 
-$CFG->dbtype    = 'mysqli';   // mysqli sqlsrv pgsql
+$CFG->dbtype    = 'pgsql';   // mysqli sqlsrv pgsql
 $CFG->dblibrary = 'native';
 $CFG->dbhost    = 'DB-HOST-NAME';
 $CFG->dbname    = 'DB-NAME';
@@ -13,9 +13,8 @@ $CFG->dbpass    = 'DB-USER-PASSWORD';
 $CFG->prefix    = 'mdl_';
 $CFG->dboptions = array (
   'dbpersist' => false,
-  'dbport' => 3306,    //  3306 1433 5432
-  'dbsocket' => false,
-  'dbcollation' => 'utf8mb4_unicode_ci'
+  'dbport' => 5432,    //  3306 1433 5432
+  'dbsocket' => false
 );
 
 $CFG->wwwroot   = 'WWW-ROOT';
