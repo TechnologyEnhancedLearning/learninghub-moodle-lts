@@ -1,0 +1,150 @@
+resource "azurerm_resource_group" "learningHubMoodleResourceGroup" {
+    name        = var.ResourceGroupName
+    location    = var.ResourceGroupLocation
+}
+
+resource "azurerm_kubernetes_cluster" "aks" {
+  name                = var.ClusterName
+  location            = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  dns_prefix          = var.ClusterName
+  kubernetes_version  = var.KubernetesVersion
+  oidc_issuer_enabled = true
+  default_node_pool {
+    name                         = "default"
+    vm_size                      = var.ClusterNodeSize
+    temporary_name_for_rotation  = "tmpnodepool1"
+    auto_scaling_enabled         = true
+    min_count                    = 2
+    max_count                    = 3
+    only_critical_addons_enabled = true
+    orchestrator_version         = var.KubernetesVersion
+    upgrade_settings {
+      drain_timeout_in_minutes      = 30
+      max_surge                     = "10%"
+      node_soak_duration_in_minutes = 0
+    }
+  }
+  identity {
+    type = "SystemAssigned"
+  }
+  network_profile {
+    network_plugin = "azure"
+  }
+  tags = {
+    environment = var.Environment
+  }
+  lifecycle {
+    # This prevents accidental deletion of production clusters
+    prevent_destroy = true 
+
+    # Add this line to prevent drift flags from forcing a full cluster rebuild
+    ignore_changes = [
+      azure_policy_enabled,
+      cost_analysis_enabled,
+      http_application_routing_enabled,
+      local_account_disabled
+    ]
+  }
+}
+
+provider "kubernetes" {
+  host                   = azurerm_kubernetes_cluster.aks.kube_config.0.host
+  client_certificate     = base64decode(azurerm_kubernetes_cluster.aks.kube_config.0.client_certificate)
+  client_key             = base64decode(azurerm_kubernetes_cluster.aks.kube_config.0.client_key)
+  cluster_ca_certificate = base64decode(azurerm_kubernetes_cluster.aks.kube_config.0.cluster_ca_certificate)
+}
+
+resource "kubernetes_namespace" "custom_namespace" {
+  metadata {
+    name = "learninghubmoodle"
+  }
+}
+
+resource "azurerm_kubernetes_cluster_node_pool" "user_node_pool" {
+  name                  = "userpool"
+  kubernetes_cluster_id = azurerm_kubernetes_cluster.aks.id
+  vm_size               = var.ClusterNodeSize
+  auto_scaling_enabled  = true
+  min_count             = 5
+  max_count             = 20
+  node_count            = var.ClusterNodeCount
+  mode                  = "User"
+  tags = {
+    Environment = var.Environment
+  }
+}
+
+resource "azurerm_container_registry" "containerRegistry" {
+  name                = var.ContainerRegistryName
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  location            = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  sku                 = "Basic"
+  admin_enabled       = true
+}
+
+resource "azurerm_redis_cache" "moodle_cache" {
+  name                = var.RedisName
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  location = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  capacity            = 2
+  family              = "C"
+  sku_name            = "Standard"
+  non_ssl_port_enabled = true
+  minimum_tls_version = "1.2"
+}
+
+resource "azurerm_storage_account" "premium_file_storage" {
+  name                     = var.PremiumStorageAccountName # Must be globally unique, lowercase alphanumeric
+  resource_group_name      = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  location                 = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  account_tier             = "Premium"
+  account_kind             = "FileStorage"
+  account_replication_type = "LRS"
+
+  # Required for NFS v4.1 shares
+  https_traffic_only_enabled = false
+
+  # NFS requires restricting access to a VNet/Subnet or Private Endpoint
+  network_rules {
+    default_action             = "Deny"
+  }
+}
+
+resource "azurerm_mysql_flexible_server" "mysql" {
+  name                   = var.MysqlServerName # Must be globally unique, lowercase, alphanumeric/hyphens
+  resource_group_name    = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  location               = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  administrator_login    = var.MysqlAdministratorLogin
+  administrator_password = var.MysqlAdministratorLoginPassword
+  version                = "8.4"
+  sku_name               = "GP_Standard_D2s_v5"
+
+  # Storage is defined as a nested block in MySQL Flexible Server
+  storage {
+    size_gb           = 1024
+    auto_grow_enabled = true
+  }
+
+  # Networking (see networking notes below)
+  delegated_subnet_id = azurerm_subnet.mysql_subnet.id
+  private_dns_zone_id = azurerm_private_dns_zone.mysql_dns.id
+
+  tags = {
+    environment = var.Environment
+  }
+
+  lifecycle {
+    prevent_destroy = true
+    # Recommended by Terraform so failovers don't trigger resource recreation
+    ignore_changes  = [zone, high_availability[0].standby_availability_zone]
+  }
+}
+
+resource "azurerm_mysql_flexible_database" "mysqldb" {
+  name                = "LearningHubMoodle"
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  server_name         = azurerm_mysql_flexible_server.mysql.name
+  charset             = "utf8mb4"
+  collation           = "utf8mb4_unicode_ci"
+}
