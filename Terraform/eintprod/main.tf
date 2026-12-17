@@ -42,7 +42,7 @@ resource "azurerm_subnet" "mysql_subnet" {
 
 # 4. Private DNS Zone for MySQL Flexible Server
 resource "azurerm_private_dns_zone" "mysql_dns" {
-  name                = "${var.MysqlServerName}.mysql.database.azure.com"
+  name                = "https://azure.com"
   resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
 }
 
