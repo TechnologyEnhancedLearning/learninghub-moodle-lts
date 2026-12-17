@@ -77,7 +77,6 @@ jobs:
           terraform apply -auto-approve -lock=false \
             -var="ResourceGroupName=${{ vars.AZURE_RESOURCE_GROUP_NAME }}" \
             -var="ResourceGroupLocation=${{ vars.AZURE_RESOURCE_GROUP_LOCATION }}" \
-            -var="StorageAccountName=${{ vars.AZURE_STORAGE_ACCOUNT_NAME }}" \
             -var="ClusterName=${{ vars.AZURE_CLUSTER_NAME }}" \
             -var="KubernetesVersion=${{ vars.KUBERNETES_VERSION }}" \
             -var="Environment=eint-prod" \
@@ -85,10 +84,10 @@ jobs:
             -var="ClusterNodeCount=${{ vars.AZURE_CLUSTER_NODE_COUNT }}" \
             -var="ContainerRegistryName=${{ vars.AZURE_CONTAINER_REGISTRY_NAME }}" \
             -var="RedisName=${{ vars.REDIS_NAME }}" \
-            -var="PremiumStorageAccountName=${{ vars.AZURE_PREMIUM_STORAGE_ACCOUNT_NAME }} \
-            -var="MysqlServerName=${{ vars.MYSQL_SERVER_NAME }} \
-            -var="MysqlAdministratorLogin=${{ vars.MYSQL_ADMINISTRATOR_LOGIN }} \
-            -var="MysqlAdministratorLoginPassword=${{ secrets.MYSQL_ADMINISTRATOR_LOGIN_PASSWORD }}
+            -var="PremiumStorageAccountName=${{ vars.AZURE_PREMIUM_STORAGE_ACCOUNT_NAME }}" \
+            -var="MysqlServerName=${{ vars.MYSQL_SERVER_NAME }}" \
+            -var="MysqlAdministratorLogin=${{ vars.MYSQL_ADMINISTRATOR_LOGIN }}" \
+            -var="MysqlAdministratorLoginPassword=${{ secrets.MYSQL_ADMINISTRATOR_LOGIN_PASSWORD }}"
 
   create_persistent_storage:
     if: false  # skip this step - remove this bit later
