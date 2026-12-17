@@ -26,10 +26,6 @@ variable "Environment" {
     type = string
 }
 
-variable "StorageQuota" {
-    type = string
-}
-
 variable "ClusterNodeCount" {
     type = string
 }
