@@ -171,7 +171,7 @@ resource "azurerm_mysql_flexible_server" "mysql" {
   administrator_login    = var.MysqlAdministratorLogin
   administrator_password = var.MysqlAdministratorLoginPassword
   version                = "8.4"
-  sku_name               = "GP_Standard_D2ds_v5"
+  sku_name               = "GP_Standard_D2ds_v4"
 
   # Storage is defined as a nested block in MySQL Flexible Server
   storage {
