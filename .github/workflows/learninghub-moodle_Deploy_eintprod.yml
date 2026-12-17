@@ -31,7 +31,7 @@ jobs:
         id: init
         run: |
           cd Terraform/eintprod
-          terraform init "-backend-config=backend-eintprod.tfvars"
+          terraform init "-backend-config=backend-eintprod.tfvars" -upgrade
 
       #- name: Evaluate cluster node count
       #  id: evaluate_cluster_node_count
