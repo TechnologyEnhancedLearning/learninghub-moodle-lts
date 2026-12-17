@@ -3,6 +3,59 @@ resource "azurerm_resource_group" "learningHubMoodleResourceGroup" {
     location    = var.ResourceGroupLocation
 }
 
+# 1. Virtual Network
+resource "azurerm_virtual_network" "moodle_vnet" {
+  name                = "${var.ClusterName}-vnet"
+  location            = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  address_space       = ["10.10.0.0/16"]
+}
+
+# 2. Subnet for AKS Nodes & NFS Storage Access
+resource "azurerm_subnet" "aks_subnet" {
+  name                 = "aks-subnet"
+  resource_group_name  = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  virtual_network_name = azurerm_virtual_network.moodle_vnet.name
+  address_prefixes     = ["10.10.1.0/24"]
+  # Required so your AKS pods can connect to the NFS FileStorage account
+  service_endpoints    = ["Microsoft.Storage"]
+}
+
+# 3. Dedicated Subnet for MySQL Flexible Server
+resource "azurerm_subnet" "mysql_subnet" {
+  name                 = "mysql-subnet"
+  resource_group_name  = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  virtual_network_name = azurerm_virtual_network.moodle_vnet.name
+  address_prefixes     = ["10.10.2.0/24"]
+  service_endpoints    = ["Microsoft.Storage"]
+
+  delegation {
+    name = "fs"
+    service_delegation {
+      name = "Microsoft.DBforMySQL/flexibleServers"
+      actions = [
+        "Microsoft.Network/virtualNetworks/subnets/join/action",
+      ]
+    }
+  }
+}
+
+# 4. Private DNS Zone for MySQL Flexible Server
+resource "azurerm_private_dns_zone" "mysql_dns" {
+  name                = "${var.MysqlServerName}.mysql.database.azure.com"
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+}
+
+# 5. Link Private DNS Zone to the VNet
+resource "azurerm_private_dns_zone_virtual_network_link" "mysql_dns_link" {
+  name                  = "mysql-dns-link"
+  private_dns_zone_name = azurerm_private_dns_zone.mysql_dns.name
+  virtual_network_id    = azurerm_virtual_network.moodle_vnet.id
+  resource_group_name   = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  depends_on            = [azurerm_subnet.mysql_subnet]
+}
+
+
 resource "azurerm_kubernetes_cluster" "aks" {
   name                = var.ClusterName
   location            = azurerm_resource_group.learningHubMoodleResourceGroup.location
