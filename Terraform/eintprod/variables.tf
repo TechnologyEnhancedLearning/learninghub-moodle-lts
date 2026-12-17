@@ -53,11 +53,3 @@ variable "PremiumStorageAccountName"  {
 variable "MysqlServerName"  {
     type = string
 }
-
-variable "MysqlAdministratorLogin"  {
-    type = string
-}
-
-variable "MysqlAdministratorLoginPassword"  {
-    type = string
-}
