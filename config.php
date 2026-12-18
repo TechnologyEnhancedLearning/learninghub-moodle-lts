@@ -37,9 +37,6 @@ $CFG->recordrtc_video = false;
 
 $CFG->disableupdateautodeploy = true;
 
-$CFG->bigbluebuttonbn_server_url = 'BBB-SERVER-URL';
-$CFG->bigbluebuttonbn_shared_secret = 'BBB-SHARED-SECRET';
-
 // Disable DB sessions to let Redis handle them
 $CFG->dbsessions = false;
 
