@@ -153,6 +153,19 @@ resource "azurerm_storage_account" "premium_file_storage" {
   depends_on               = [azurerm_subnet.aks_subnet]
 }
 
+resource "azapi_resource" "storage_share" {
+  type      = "Microsoft.Storage/storageAccounts/fileServices/shares@2023-05-01"
+  name      = "moodledata"
+  parent_id = "${azurerm_storage_account.premium_file_storage.id}/fileServices/default"
+
+  body = {
+    properties = {
+      shareQuota       = 500
+    }
+  }
+}
+
+
 resource "azurerm_storage_share" "storage_share" {
   name                 = "moodledata"
   storage_account_name = azurerm_storage_account.premium_file_storage.name
