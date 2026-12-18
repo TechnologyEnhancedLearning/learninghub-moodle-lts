@@ -233,7 +233,6 @@ jobs:
           docker push ${{ vars.AZURE_CONTAINER_REGISTRY_NAME }}.azurecr.io/${{ vars.DOCKER_IMAGE_NAME }}:latest
 
   deploy_learninghubmoodle_to_cluster:
-    if: false  # skip this step - remove this bit later
     needs: build_and_push_docker_image
     runs-on: ubuntu-latest
     environment: eint-prod
