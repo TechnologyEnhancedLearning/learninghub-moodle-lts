@@ -156,19 +156,19 @@ resource "azurerm_storage_account" "premium_file_storage" {
 resource "azurerm_storage_share" "storage_share" {
   name                 = "moodledata"
   storage_account_name = azurerm_storage_account.premium_file_storage.name
-  quota                = var.StorageQuota
+  quota                = 500
 }
 
 resource "azurerm_storage_share" "storage_share_theme" {
   name                 = "moodletheme"
   storage_account_name = azurerm_storage_account.premium_file_storage.name
-  quota                = var.StorageQuota
+  quota                = 500
 }
 
 resource "azurerm_storage_share" "storage_share_uploads" {
   name                 = "moodlerestuploads"
   storage_account_name = azurerm_storage_account.premium_file_storage.name
-  quota                = var.StorageQuota
+  quota                = 500
 }
 
 resource "azurerm_mysql_flexible_server" "mysql" {
