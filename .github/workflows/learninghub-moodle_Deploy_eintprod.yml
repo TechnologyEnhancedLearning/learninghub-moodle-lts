@@ -90,7 +90,6 @@ jobs:
             -var="MysqlAdministratorLoginPassword=${{ secrets.MYSQL_ADMINISTRATOR_LOGIN_PASSWORD }}"
 
   create_persistent_storage:
-    if: false  # skip this step - remove this bit later
     needs: terraform
     runs-on: ubuntu-latest
     environment: eint-prod
@@ -137,34 +136,34 @@ jobs:
         run: az aks update -n ${{ vars.AZURE_CLUSTER_NAME }} -g ${{ vars.AZURE_RESOURCE_GROUP_NAME }} --attach-acr ${{ vars.AZURE_CONTAINER_REGISTRY_NAME }}
         continue-on-error: true
 
-      - name: Get SQL ManagedInstance resource ID
-        id: get_mi_id
-        run: |
-          mi_vnet_id=$(az network vnet list --resource-group ${{ vars.AZURE_RESOURCE_GROUP_NAME }} --query [0].id -o tsv)
-          echo "mi_vnet_id=$mi_vnet_id" >> $GITHUB_OUTPUT
+      #- name: Get SQL ManagedInstance resource ID
+      #  id: get_mi_id
+      #  run: |
+      #    mi_vnet_id=$(az network vnet list --resource-group ${{ vars.AZURE_RESOURCE_GROUP_NAME }} --query [0].id -o tsv)
+      #    echo "mi_vnet_id=$mi_vnet_id" >> $GITHUB_OUTPUT
+#
+      #- name: Get node resource group
+      #  id: get_node_resource_group
+      #  run: |
+      #    node_resource_group=$(az aks show --resource-group ${{ vars.AZURE_RESOURCE_GROUP_NAME }} --name ${{ vars.AZURE_CLUSTER_NAME }} --query "nodeResourceGroup" -o tsv)
+      #    echo "node_resource_group=$node_resource_group" >> $GITHUB_OUTPUT
+# 
+      #- name: Get Node ID
+      #  id: get_node_id
+      #  run: |
+      #    node_id=$(az network vnet list --resource-group ${{ steps.get_node_resource_group.outputs.node_resource_group }} --query [0].id -o tsv)
+      #    echo "node_id=$node_id" >> $GITHUB_OUTPUT
+      #
+      #- name: Get Cluster VNET name
+      #  id: get_cluster_vnet_name
+      #  run: |
+      #    vnet_name=$(az network vnet list --resource-group ${{ steps.get_node_resource_group.outputs.node_resource_group }} --query "[].name" -o tsv)
+      #    echo "vnet_name=$vnet_name" >> $GITHUB_OUTPUT
 
-      - name: Get node resource group
-        id: get_node_resource_group
-        run: |
-          node_resource_group=$(az aks show --resource-group ${{ vars.AZURE_RESOURCE_GROUP_NAME }} --name ${{ vars.AZURE_CLUSTER_NAME }} --query "nodeResourceGroup" -o tsv)
-          echo "node_resource_group=$node_resource_group" >> $GITHUB_OUTPUT
- 
-      - name: Get Node ID
-        id: get_node_id
-        run: |
-          node_id=$(az network vnet list --resource-group ${{ steps.get_node_resource_group.outputs.node_resource_group }} --query [0].id -o tsv)
-          echo "node_id=$node_id" >> $GITHUB_OUTPUT
-
-      - name: Get Cluster VNET name
-        id: get_cluster_vnet_name
-        run: |
-          vnet_name=$(az network vnet list --resource-group ${{ steps.get_node_resource_group.outputs.node_resource_group }} --query "[].name" -o tsv)
-          echo "vnet_name=$vnet_name" >> $GITHUB_OUTPUT
-
-      - name: Peer the vnets
-        run: |
-          az network vnet peering create --name VNetPeering1 --resource-group ${{ vars.AZURE_RESOURCE_GROUP_NAME }} --vnet-name ManagedInstanceVnet --remote-vnet ${{ steps.get_node_id.outputs.node_id }} --allow-vnet-access
-          az network vnet peering create --name VNetPeering2 --resource-group ${{ steps.get_node_resource_group.outputs.node_resource_group }} --vnet-name ${{ steps.get_cluster_vnet_name.outputs.vnet_name }} --remote-vnet ${{ steps.get_mi_id.outputs.mi_vnet_id }} --allow-vnet-access
+      #- name: Peer the vnets
+      #  run: |
+      #    az network vnet peering create --name VNetPeering1 --resource-group ${{ vars.AZURE_RESOURCE_GROUP_NAME }} --vnet-name ManagedInstanceVnet --remote-vnet ${{ steps.get_node_id.outputs.node_id }} --allow-vnet-access
+      #    az network vnet peering create --name VNetPeering2 --resource-group ${{ steps.get_node_resource_group.outputs.node_resource_group }} --vnet-name ${{ steps.get_cluster_vnet_name.outputs.vnet_name }} --remote-vnet ${{ steps.get_mi_id.outputs.mi_vnet_id }} --allow-vnet-access
 
   build_and_push_docker_image:
     if: false  # skip this step - remove this bit later
