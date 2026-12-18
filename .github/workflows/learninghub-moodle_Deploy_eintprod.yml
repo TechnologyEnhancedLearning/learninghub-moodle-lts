@@ -74,7 +74,7 @@ jobs:
         id: apply
         run: |
           cd Terraform/eintprod
-          terraform apply -auto-approve -lock=false -replace="azurerm_kubernetes_cluster.aks" \
+          terraform apply -auto-approve -lock=false \
             -var="ResourceGroupName=${{ vars.AZURE_RESOURCE_GROUP_NAME }}" \
             -var="ResourceGroupLocation=${{ vars.AZURE_RESOURCE_GROUP_LOCATION }}" \
             -var="ClusterName=${{ vars.AZURE_CLUSTER_NAME }}" \

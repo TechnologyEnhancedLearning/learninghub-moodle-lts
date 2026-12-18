@@ -84,7 +84,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   }
   lifecycle {
     # This prevents accidental deletion of production clusters
-    prevent_destroy = false
+    prevent_destroy = true
 
     # Add this line to prevent drift flags from forcing a full cluster rebuild
     ignore_changes = [
