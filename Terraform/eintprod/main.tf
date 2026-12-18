@@ -144,22 +144,31 @@ resource "azurerm_redis_cache" "moodle_cache" {
 }
 
 resource "azurerm_storage_account" "premium_file_storage" {
-  name                     = var.PremiumStorageAccountName # Must be globally unique, lowercase alphanumeric
+  name                     = var.PremiumStorageAccountName 
   resource_group_name      = azurerm_resource_group.learningHubMoodleResourceGroup.name
   location                 = azurerm_resource_group.learningHubMoodleResourceGroup.location
   account_tier             = "Premium"
   account_kind             = "FileStorage"
   account_replication_type = "LRS"
+  depends_on               = [azurerm_subnet.aks_subnet]
+}
 
-  # Required for NFS v4.1 shares
-  https_traffic_only_enabled = false
+resource "azurerm_storage_share" "storage_share" {
+  name                 = "moodledata"
+  storage_account_name = azurerm_storage_account.premium_file_storage.name
+  quota                = var.StorageQuota
+}
 
-  # NFS requires restricting access to a VNet/Subnet or Private Endpoint
-  network_rules {
-    default_action             = "Deny"
-    virtual_network_subnet_ids = [azurerm_subnet.aks_subnet.id]
-  }
-  depends_on = [azurerm_subnet.aks_subnet]
+resource "azurerm_storage_share" "storage_share_theme" {
+  name                 = "moodletheme"
+  storage_account_name = azurerm_storage_account.premium_file_storage.name
+  quota                = var.StorageQuota
+}
+
+resource "azurerm_storage_share" "storage_share_uploads" {
+  name                 = "moodlerestuploads"
+  storage_account_name = azurerm_storage_account.premium_file_storage.name
+  quota                = var.StorageQuota
 }
 
 resource "azurerm_mysql_flexible_server" "mysql" {
