@@ -171,6 +171,31 @@ resource "azurerm_storage_share" "storage_share_uploads" {
   quota                = 500
 }
 
+resource "azurerm_private_dns_zone" "file_dns_zone" {
+  name                = "privatelink.file.core.windows.net"
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+}
+
+resource "azurerm_private_endpoint" "premium_file_pe" {
+  name                = "${var.PremiumStorageAccountName}-pe"
+  location            = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  subnet_id           = azurerm_subnet.aks_subnet.id
+
+  private_service_connection {
+    name                           = "${var.PremiumStorageAccountName}-psc"
+    private_connection_resource_id = azurerm_storage_account.premium_file_storage.id
+    is_manual_connection           = false
+    subresource_names              = ["file"] # Targets Azure Files specifically
+  }
+
+  # Automatically registers the new storage account's private IP in your existing DNS zone
+  private_dns_zone_group {
+    name                 = "file-dns-zone-group"
+    private_dns_zone_ids = [azurerm_private_dns_zone.file_dns_zone.id]
+  }
+}
+
 resource "azurerm_mysql_flexible_server" "mysql" {
   name                   = var.MysqlServerName # Must be globally unique, lowercase, alphanumeric/hyphens
   resource_group_name    = azurerm_resource_group.learningHubMoodleResourceGroup.name
