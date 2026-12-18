@@ -3,7 +3,6 @@ resource "azurerm_resource_group" "learningHubMoodleResourceGroup" {
     location    = var.ResourceGroupLocation
 }
 
-# 1. Virtual Network
 resource "azurerm_virtual_network" "moodle_vnet" {
   name                = "${var.ClusterName}-vnet"
   location            = azurerm_resource_group.learningHubMoodleResourceGroup.location
@@ -11,7 +10,6 @@ resource "azurerm_virtual_network" "moodle_vnet" {
   address_space       = ["10.10.0.0/16"]
 }
 
-# 2. Subnet for AKS Nodes & NFS Storage Access
 resource "azurerm_subnet" "aks_subnet" {
   name                 = "aks-subnet"
   resource_group_name  = azurerm_resource_group.learningHubMoodleResourceGroup.name
@@ -21,13 +19,11 @@ resource "azurerm_subnet" "aks_subnet" {
   service_endpoints    = ["Microsoft.Storage"]
 }
 
-# 3. Dedicated Subnet for MySQL Flexible Server
 resource "azurerm_subnet" "mysql_subnet" {
   name                 = "mysql-subnet"
   resource_group_name  = azurerm_resource_group.learningHubMoodleResourceGroup.name
   virtual_network_name = azurerm_virtual_network.moodle_vnet.name
   address_prefixes     = ["10.10.2.0/24"]
-  service_endpoints    = ["Microsoft.Storage"]
 
   delegation {
     name = "fs"
@@ -40,13 +36,11 @@ resource "azurerm_subnet" "mysql_subnet" {
   }
 }
 
-# 4. Private DNS Zone for MySQL Flexible Server
 resource "azurerm_private_dns_zone" "mysql_dns" {
   name                = "privatelink.mysql.database.azure.com"
   resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
 }
 
-# 5. Link Private DNS Zone to the VNet
 resource "azurerm_private_dns_zone_virtual_network_link" "mysql_dns_link" {
   name                  = "mysql-dns-link"
   private_dns_zone_name = azurerm_private_dns_zone.mysql_dns.name
@@ -77,6 +71,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
       max_surge                     = "10%"
       node_soak_duration_in_minutes = 0
     }
+    vnet_subnet_id = azurerm_subnet.aks_subnet.id
   }
   identity {
     type = "SystemAssigned"
@@ -123,6 +118,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "user_node_pool" {
   max_count             = 20
   node_count            = var.ClusterNodeCount
   mode                  = "User"
+  vnet_subnet_id = azurerm_subnet.aks_subnet.id
   tags = {
     Environment = var.Environment
   }
@@ -161,6 +157,7 @@ resource "azurerm_storage_account" "premium_file_storage" {
   # NFS requires restricting access to a VNet/Subnet or Private Endpoint
   network_rules {
     default_action             = "Deny"
+    virtual_network_subnet_ids = [azurerm_subnet.aks_subnet.id]
   }
 }
 
@@ -192,6 +189,8 @@ resource "azurerm_mysql_flexible_server" "mysql" {
     # Recommended by Terraform so failovers don't trigger resource recreation
     ignore_changes  = [zone, high_availability[0].standby_availability_zone]
   }
+
+  depends_on = [azurerm_private_dns_zone_virtual_network_link.mysql_dns_link]
 }
 
 resource "azurerm_mysql_flexible_database" "mysqldb" {
