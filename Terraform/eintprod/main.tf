@@ -84,7 +84,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   }
   lifecycle {
     # This prevents accidental deletion of production clusters
-    prevent_destroy = true 
+    prevent_destroy = false
 
     # Add this line to prevent drift flags from forcing a full cluster rebuild
     ignore_changes = [
@@ -159,6 +159,7 @@ resource "azurerm_storage_account" "premium_file_storage" {
     default_action             = "Deny"
     virtual_network_subnet_ids = [azurerm_subnet.aks_subnet.id]
   }
+  depends_on = [azurerm_subnet.aks_subnet]
 }
 
 resource "azurerm_mysql_flexible_server" "mysql" {
