@@ -4,7 +4,7 @@ unset($CFG);
 global $CFG;
 $CFG = new stdClass();
 
-$CFG->dbtype    = 'sqlsrv';
+$CFG->dbtype    = 'mysqli';
 $CFG->dblibrary = 'native';
 $CFG->dbhost    = 'DB-HOST-NAME';
 $CFG->dbname    = 'DB-NAME';
@@ -12,10 +12,10 @@ $CFG->dbuser    = 'DB-USER-NAME';
 $CFG->dbpass    = 'DB-USER-PASSWORD';
 $CFG->prefix    = 'mdl_';
 $CFG->dboptions = array (
-  'dbpersist' => true,
-  'dbport' => 1433,
+  'dbpersist' => false,
+  'dbport' => '',
   'dbsocket' => false,
-  'dbcollation' => 'SQL_Latin1_General_CP1_CI_AS'
+  'dbcollation' => 'utf8mb4_unicode_ci',
 );
 
 $CFG->wwwroot   = 'WWW-ROOT';
@@ -42,7 +42,7 @@ $CFG->dbsessions = false;
 
 // Configure Redis Session Driver
 $CFG->session_handler_class = '\core\session\redis';
-$CFG->session_redis_host = 'moodle-cache-eintegrity.redis.cache.windows.net';
+$CFG->session_redis_host = 'privatelink.redis.cache.windows.net';
 $CFG->session_redis_port = 6379; // Or 6380 for SSL
 
 // Tell Moodle to use TLS encryption explicitly

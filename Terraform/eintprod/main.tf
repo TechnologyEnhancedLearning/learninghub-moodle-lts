@@ -133,14 +133,46 @@ resource "azurerm_container_registry" "containerRegistry" {
 }
 
 resource "azurerm_redis_cache" "moodle_cache" {
-  name                = var.RedisName
+  name                          = var.RedisName
+  resource_group_name           = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  location                      = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  capacity                      = 2
+  family                        = "C"
+  sku_name                      = "Standard"
+  non_ssl_port_enabled          = true
+  minimum_tls_version           = "1.2"
+  public_network_access_enabled = false
+}
+
+resource "azurerm_private_dns_zone" "redis_dns" {
+  name                = "privatelink.redis.cache.windows.net"
   resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
-  location = azurerm_resource_group.learningHubMoodleResourceGroup.location
-  capacity            = 2
-  family              = "C"
-  sku_name            = "Standard"
-  non_ssl_port_enabled = true
-  minimum_tls_version = "1.2"
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "redis_dns_link" {
+  name                  = "redis-dns-link"
+  private_dns_zone_name = azurerm_private_dns_zone.redis_dns.name
+  virtual_network_id    = azurerm_virtual_network.moodle_vnet.id
+  resource_group_name   = azurerm_resource_group.learningHubMoodleResourceGroup.name
+}
+
+resource "azurerm_private_endpoint" "redis_pe" {
+  name                = "${var.RedisName}-pe"
+  location            = azurerm_resource_group.learningHubMoodleResourceGroup.location
+  resource_group_name = azurerm_resource_group.learningHubMoodleResourceGroup.name
+  subnet_id           = azurerm_subnet.aks_subnet.id
+
+  private_service_connection {
+    name                           = "${var.RedisName}-psc"
+    private_connection_resource_id = azurerm_redis_cache.moodle_cache.id
+    subresource_names              = ["redisCache"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "redis-dns-zone-group"
+    private_dns_zone_ids = [azurerm_private_dns_zone.redis_dns.id]
+  }
 }
 
 resource "azurerm_storage_account" "premium_file_storage" {
