@@ -289,7 +289,6 @@ jobs:
         run: kubectl rollout restart deployment/learninghubmoodleeintprod -n learninghubmoodle
 
   fix_recommendations:
-    if: false  # skip this step - remove this bit later
     needs: deploy_learninghubmoodle_to_cluster
     runs-on: ubuntu-latest
     environment: eint-prod
