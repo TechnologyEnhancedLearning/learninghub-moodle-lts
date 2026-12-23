@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: moodle-dev-cronjob
+  namespace: learninghubmoodle
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: moodle-dev-cron
+            image: learninghubmoodlecrdev.azurecr.io/learninghubmoodleimage:latest
+            imagePullPolicy: Always
+            command: ["php", "/var/www/html/admin/cli/cron.php"]
+            resources:
+              requests:
+                cpu: "500m"
+                memory: "1Gi"
+              limits:
+                memory: "2Gi"
+            volumeMounts:
+            - name: moodledata
+              mountPath: /var/www/moodledata
+              readOnly: false
+            - name: moodlerestuploads
+              mountPath: /var/www/html/webservice/rest/uploads
+            - name: localcache
+              mountPath: /tmp/moodlelocalcache
+          volumes:
+          - name: moodledata
+            persistentVolumeClaim:
+              claimName: moodledataclaim
+          - name: moodlerestuploads
+            persistentVolumeClaim:
+              claimName: moodleuploadsclaim
+          - name: localcache
+            emptyDir:
+              sizeLimit: 1Gi

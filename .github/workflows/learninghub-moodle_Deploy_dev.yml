@@ -270,6 +270,9 @@ jobs:
       - name: Create the loadbalancer service
         run: kubectl apply -f kubectl/service-dev.yml
 
+      - name: Deploy cronjob to AKS cluster
+        run: kubectl apply -f kubectl/cron-dev.yml
+
       - name: Restart the pods to reload the image
         run: kubectl rollout restart deployment/learninghubmoodledev -n learninghubmoodle
 
